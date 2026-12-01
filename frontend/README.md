@@ -1,110 +1,117 @@
-# Finanza — Frontend modular (equipo de 3 personas)
+<div align="center">
 
-Aplicación React + TypeScript + Vite. Este paquete **solo sustituye la carpeta `frontend/`**: no incluye ni modifica `backend/`.
+# Finanza — Frontend SPA
 
-## Instalar y probar LOCALMENTE
+### Interfaz moderna en React 18 + Vite + Tailwind CSS 4 + `shadcn/ui`.
 
-1. Conserva una copia de seguridad de tu carpeta `frontend/` anterior.
-2. Copia la carpeta `frontend/` de este ZIP a la raíz del repositorio, junto a `backend/`.
-3. En la terminal, dentro de `frontend/`, ejecuta:
+**Dashboard interactivo, movimientos, categorías, metas de ahorro, reportes y personalización de tema.**
 
-```powershell
+[![React 18](https://img.shields.io/badge/React-18-61DAFB?style=flat-square&logo=react&logoColor=black)](https://react.dev/)
+[![Vite 6](https://img.shields.io/badge/Vite-6-646CFF?style=flat-square&logo=vite&logoColor=white)](https://vite.dev/)
+[![Tailwind CSS 4](https://img.shields.io/badge/Tailwind%20CSS-4-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
+[![shadcn/ui](https://img.shields.io/badge/shadcn%2Fui-000000?style=flat-square)](https://ui.shadcn.com/)
+[![Vitest](https://img.shields.io/badge/Vitest%20%2B%20Testing%20Library-6E9F18?style=flat-square&logo=vitest&logoColor=white)](https://vitest.dev/)
+
+**[README Principal](../README.md) · [Backend](../backend/README.md)**
+
+[Inicio rápido](#1-inicio-rápido) · [Rutas y vistas](#2-rutas-y-vistas) · [Estructura del proyecto](#3-estructura-del-proyecto) · [Conexión con la API](#4-conexión-con-la-api) · [Scripts y pruebas](#5-scripts-y-pruebas)
+
+</div>
+
+---
+
+## 1. Inicio rápido
+
+Asegúrate de tener el backend corriendo en local (`http://localhost:3000`, ver [backend/README.md](../backend/README.md)).
+
+```bash
+cd frontend
+# Crea .env.local apuntando a tu backend local:
+# VITE_API_URL=http://localhost:3000/api/v1
 npm install
 npm run dev
 ```
 
-Abre la dirección local anunciada por Vite (normalmente http://localhost:5173).
+Abre `http://localhost:5173/`. Si el backend corre en modo demo (`STORAGE_MODE=memory`), puedes crear una cuenta nueva o ingresar con:
+- **Correo:** `demo@finanza.local`
+- **Contraseña:** `Demo1234!`
 
-Para comprobar compilación:
+---
 
-```powershell
-npm run build
-```
+## 2. Rutas y vistas
 
-No necesitas crear ramas ni subir nada para probarlo. No copies `node_modules/` entre computadoras: se genera con `npm install`.
+Cuando no existe sesión activa, la aplicación muestra `AuthPage` (registro e inicio de sesión). Una vez autenticado, `AppShell` habilita las siguientes rutas:
 
-## Arquitectura modular
+| Ruta | Módulo | Funcionalidades principales |
+|---|---|---|
+| `/` | `DashboardPage` | KPIs animados, balance del período, gráficos de tendencia y distribución (Recharts), últimos movimientos y resumen de metas |
+| `/movements` | `MovementsPage` | Listado paginado, filtros por fecha/tipo/categoría, búsqueda textual, creación/edición/eliminación y exportación CSV |
+| `/categories` | `CategoriesPage` | Vista en tarjetas y tabla resumen por categoría, CRUD completo y selector de color |
+| `/savings` | `SavingsPage` | Gestión de metas de ahorro, barra de progreso y registro de aportes/retiros con historial |
+| `/reports` | `ReportsPage` | Análisis financiero detallado por rango de fechas y exportación de reportes |
+| `/settings` | `SettingsPage` | Preferencias de interfaz (tema claro/oscuro/sistema) y moneda preferida |
+
+---
+
+## 3. Estructura del proyecto
 
 ```text
-src/
-├── app/
-│   └── App.tsx                      # Integración, navegación y estado compartido
-├── modules/
-│   ├── dashboard/
-│   │   └── DashboardPage.tsx         # Resumen general y gráficos
-│   ├── reports/
-│   │   └── ReportsPage.tsx           # Reportes y CSV
-│   ├── movements/
-│   │   ├── MovementsPage.tsx         # Lista, búsqueda, filtros, eliminación y CSV
-│   │   └── components/
-│   │       └── MovementModal.tsx     # Crear y editar movimientos
-│   └── categories/
-│       ├── CategoriesPage.tsx        # Listar y eliminar categorías
-│       └── components/
-│           └── CategoryModal.tsx    # Crear y editar categorías
-├── shared/
-│   ├── components/
-│   │   ├── UI.tsx                    # Modal, Toast, estados y badges
-│   │   └── StatCard.tsx              # Tarjetas de indicadores
-│   ├── constants/colors.ts          # Colores de gráficos
-│   └── utils/format.ts              # Formatos de moneda, fechas, errores
-├── services/api.ts                  # ÚNICO cliente API para todo el proyecto
-├── types/finance.ts                 # Tipos compartidos del backend
-├── styles/styles.css                # Estilos del diseño original
-└── main.tsx                         # Entrada React
+frontend/
+├── components.json                  # Configuración de shadcn/ui
+├── .env.example                     # Plantilla de variable VITE_API_URL
+└── src/
+    ├── app/
+    │   └── App.tsx                  # Enrutamiento React Router, guard de sesión y modales globales
+    ├── components/ui/               # Primitivas shadcn/ui sobre Radix UI (button, card, dialog, table, chart, etc.)
+    ├── lib/utils.ts                 # Helper de clases Tailwind
+    ├── modules/
+    │   ├── auth/                    # AuthPage + pruebas
+    │   ├── dashboard/               # DashboardPage, DashboardCharts, RecentAndGoalSection
+    │   ├── movements/               # MovementsPage + MovementModal
+    │   ├── categories/              # CategoriesPage, CategoryCardGrid, CategorySummaryTable, CategoryModal + pruebas
+    │   ├── savings/                 # SavingsPage, SavingsGoalModal, SavingsMovementModal + pruebas
+    │   ├── reports/                 # ReportsPage
+    │   └── settings/                # SettingsPage + pruebas
+    ├── services/
+    │   └── api.ts                   # Cliente HTTP único con credentials: 'include' y manejo de ApiError
+    ├── shared/
+    │   ├── components/              # AppShell, DateRangeBar, KpiCard, ColorPickerField, FeedbackStates
+    │   ├── context/                 # AuthContext y PreferencesContext
+    │   └── utils/                   # format, date-presets, query-cache, useCachedQuery, useAnimatedNumber
+    ├── types/finance.ts             # Tipos compartidos con el contrato de la API
+    ├── test/setup.ts                # Configuración de Testing Library / jsdom
+    ├── index.css                    # Estilos globales y tokens Tailwind CSS 4
+    └── main.tsx                     # Punto de entrada React
 ```
 
-### Responsables y archivos permitidos
+---
 
-| Persona | Rama sugerida | Archivos principales | Issues sugeridos |
-|---|---|---|---|
-| 1 | `feature/dashboard-reportes` | `src/modules/dashboard/**`, `src/modules/reports/**` | #1 Dashboard; #2 Reportes y CSV |
-| 2 | `feature/movimientos` | `src/modules/movements/**` | #3 Listado y filtros; #4 CRUD movimientos |
-| 3 | `feature/categorias-ui` | `src/modules/categories/**`, `src/shared/components/**`, `src/styles/**` | #5 CRUD categorías; #6 UI, responsividad y notificaciones |
+## 4. Conexión con la API
 
-**Archivos con coordinación obligatoria:** `src/app/App.tsx`, `src/services/api.ts`, `src/types/finance.ts`, `src/shared/utils/format.ts`, `src/shared/constants/colors.ts`, `src/main.tsx`, `package.json`, `package-lock.json`, `vite.config.ts`. No son de propiedad exclusiva: cualquier cambio debe acordarse y revisarse antes de integrarlo.
+El cliente en `src/services/api.ts` lee la URL base desde `VITE_API_URL` y envía cookies de sesión en cada petición (`credentials: 'include'`).
 
-**Importante:** La separación reduce conflictos de Git, pero NO los elimina automáticamente. Persona 3 debe coordinar cambios de CSS global porque afectan todas las pantallas.
-
-## Contrato con el backend
-
-Por defecto se usa:
-
-`https://ingreso-egresos-backend.vercel.app/api/v1`
-
-Puedes cambiar la URL sin editar código creando `frontend/.env.local` con:
+Crea un archivo `frontend/.env.local` (ignorado por Git) para desarrollo local:
 
 ```dotenv
-VITE_API_URL=https://ingreso-egresos-backend.vercel.app/api/v1
+VITE_API_URL=http://localhost:3000/api/v1
 ```
 
-La API se consulta desde `src/services/api.ts`. No es un enlace que descargue el diseño: React y CSS se ejecutan en el navegador del usuario.
+> [!IMPORTANT]
+> El archivo [.env.example](.env.example) apunta al despliegue de referencia en Vercel. Para desarrollar y probar sin alterar datos remotos, utiliza siempre `frontend/.env.local` apuntando a tu backend local.
 
-**Atención:** aunque el frontend corra en `localhost`, las escrituras `POST`, `PATCH` y `DELETE` se envían al backend en Vercel y pueden modificar la base de datos real. Para un equipo, lo ideal es un entorno de pruebas separado.
+---
 
-## Flujo recomendado cuando decidan usar GitHub
+## 5. Scripts y pruebas
 
-1. Una persona verifica `npm run dev` y `npm run build`, y sube esta versión base reorganizada (una vez, no por separado por integrante).
-2. Integrar la base en `develop` desde `main` conforme a las reglas del repositorio.
-3. Cada persona crea **su rama desde `develop`** y trabaja en los archivos asignados.
-4. Cada PR apunta a `develop`, con revisión por otra persona y comprobación del build.
-5. Cuando todo esté validado, fusionar `develop` a `main`.
+| Script | Descripción |
+|---|---|
+| `npm run dev` | Levanta el servidor de desarrollo Vite (`--host 0.0.0.0`) |
+| `npm run build` | Verifica TypeScript (`tsc -b`) y genera el bundle de producción en `dist/` |
+| `npm run preview` | Previsualiza el build de producción en local |
+| `npm run typecheck` | Chequeo de tipos sin emitir archivos (`tsc --noEmit`) |
+| `npm test` | Ejecuta todas las pruebas unitarias y de componentes (`vitest run`) |
+| `npm run test:watch` | Ejecuta Vitest en modo observador |
 
-Si trabajan con un flujo más simple, pueden omitir `develop` y abrir PR hacia `main`; lo importante es no modificar directamente la rama compartida.
-
-## Checklist antes de aceptar un PR
-
-- `npm install` y `npm run build` sin errores.
-- Dashboard con rango de fechas y gráfico.
-- Listado, filtros y paginación de movimientos.
-- Crear, modificar y eliminar un movimiento de prueba (en DB de pruebas).
-- Crear, modificar y eliminar una categoría sin movimientos asociados.
-- Reportes y descargas CSV.
-- Modal y toast; notificación se cierra tras unos 4 segundos.
-- Responsive en pantalla pequeña.
-
-## Notas
-
-- Se mantuvieron los mismos componentes visuales y la lógica del frontend original; el cambio central es la división en módulos.
-- CSV se mantiene deliberadamente, sin XLSX.
-- La sesión de este entorno no pudo descargar todas las dependencias npm para ejecutar un build verificado. El proyecto debe validarse con `npm run build` en tu PC antes de repartir las ramas.
+```bash
+npm test && npm run typecheck && npm run build
+```
